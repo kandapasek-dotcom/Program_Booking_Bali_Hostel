@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Bali Hostel Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Tambahan styling dashboard */
+        .dashboard-card {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.15);
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    Bali Hostel Dashboard
+</header>
+
+<div class="container">
+    <h3 id="welcomeText"></h3>
+    <button class="logout" onclick="logout()">Logout</button>
+
+    <div class="nav">
+        <a href="booking.html">Booking Management</a>
+        <a href="service.html">Service Management</a>
+        <a href="report.html">Reports</a>
+    </div>
+
+    <div class="dashboard-card">
+        <h2>Dashboard Statistics</h2>
+        <div class="stats">
+            <div class="stat-box">
+                <h3 id="totalBooking">0</h3>
+                <p>Total Booking</p>
+            </div>
+            <div class="stat-box">
+                <h3 id="totalServices">0</h3>
+                <p>Total Services</p>
+            </div>
+            <div class="stat-box">
+                <h3>Rp <span id="totalIncome">0</span></h3>
+                <p>Total Income</p>
+            </div>
+            <div class="stat-box">
+                <h3 id="availableRooms">0</h3>
+                <p>Available Rooms</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    /* ========================= */
+    /* CHECK LOGIN */
+    /* ========================= */
+    let admin = localStorage.getItem("adminName");
+    if(!admin){
+        window.location.href = "index.html";
+    }
+    document.getElementById("welcomeText").innerText = "Selamat datang, " + admin;
+
+    /* ========================= */
+    /* LOGOUT */
+    /* ========================= */
+    function logout(){
+        localStorage.removeItem("adminName");
+        window.location.href = "index.html";
+    }
+
+    /* ========================= */
+    /* LOAD DASHBOARD DATA (FIXED LOGIC) */
+    /* ========================= */
+    function loadDashboard(){
+        // Mengambil data dari localStorage
+        let bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+        let services = JSON.parse(localStorage.getItem("services")) || [];
+
+        /* 1. TOTAL BOOKING */
+        let totalBooking = bookings.length;
+
+        /* 2. TOTAL SERVICES */
+        // Menghitung jumlah entri layanan yang tersimpan
+        let totalServicesCount = services.length; 
+
+        /* 3. TOTAL INCOME */
+        let incomeFromRooms = 0;
+        let incomeFromServices = 0;
+
+        // Hitung pendapatan dari kamar
+        for(let i = 0; i < bookings.length; i++){
+            incomeFromRooms += Number(bookings[i].roomPrice) || 0;
+        }
+
+        // Hitung pendapatan dari layanan (Perbaikan: akses properti .price langsung)
+        for(let i = 0; i < services.length; i++){
+            incomeFromServices += Number(services[i].price) || 0;
+        }
+
+        let grandTotalIncome = incomeFromRooms + incomeFromServices;
+
+        /* 4. ROOM AVAILABILITY */
+        let totalRooms = 10;
+        let availableRooms = totalRooms - totalBooking;
+
+        /* UPDATE UI */
+        document.getElementById("totalBooking").innerText = totalBooking;
+        document.getElementById("totalServices").innerText = totalServicesCount;
+        document.getElementById("totalIncome").innerText = grandTotalIncome.toLocaleString();
+        document.getElementById("availableRooms").innerText = availableRooms;
+    }
+
+    /* JALANKAN SAAT HALAMAN DIBUKA */
+    loadDashboard();
+</script>
+
+</body>
+</html>

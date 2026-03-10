@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<title>Service Management</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+.card{
+background:white;
+padding:25px;
+border-radius:8px;
+box-shadow:0 0 10px rgba(0,0,0,0.15);
+margin-top:20px;
+}
+
+.table{
+width:100%;
+border-collapse:collapse;
+margin-top:20px;
+}
+
+.table th,.table td{
+border:1px solid #ddd;
+padding:10px;
+text-align:center;
+}
+
+.table th{
+background:#2ecc71;
+color:white;
+}
+
+.delete-btn{
+background:#e74c3c;
+border:none;
+color:white;
+padding:6px 10px;
+border-radius:4px;
+cursor:pointer;
+}
+
+.delete-btn:hover{
+background:#c0392b;
+}
+
+.back{
+margin-bottom:20px;
+display:inline-block;
+text-decoration:none;
+color:#2ecc71;
+font-weight:bold;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+Service Management
+</header>
+
+<div class="container">
+
+<a class="back" href="dashboard.html">← Back to Dashboard</a>
+
+<div class="card">
+
+<h2>Add Service</h2>
+
+<label>Guest</label>
+<select id="guestSelect"></select>
+
+<label>Room</label>
+<input type="text" id="roomNumber" readonly>
+
+<label>Select Service</label>
+
+<select id="serviceName">
+<option value="Laundry" data-price="50000">Laundry - Rp 50.000</option>
+<option value="Breakfast" data-price="30000">Breakfast - Rp 30.000</option>
+<option value="Airport Pickup" data-price="150000">Airport Pickup - Rp 150.000</option>
+<option value="Motorbike Rental" data-price="100000">Motorbike Rental - Rp 100.000</option>
+</select>
+
+<button onclick="addService()">Add Service</button>
+
+</div>
+
+
+<div class="card">
+
+<h2>Service List</h2>
+
+<table class="table">
+
+<thead>
+<tr>
+<th>Guest</th>
+<th>Room</th>
+<th>Service</th>
+<th>Price</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="serviceList"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+
+<script>
+
+/* ===================== */
+/* CHECK LOGIN */
+/* ===================== */
+
+let admin = localStorage.getItem("adminName");
+
+if(!admin){
+window.location.href="index.html";
+}
+
+
+/* ===================== */
+/* LOAD GUEST FROM BOOKING */
+/* ===================== */
+
+function loadGuests(){
+
+let bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+
+let select = document.getElementById("guestSelect");
+
+select.innerHTML="";
+
+for(let i=0;i<bookings.length;i++){
+
+select.innerHTML +=
+"<option value='"+i+"'>"+
+bookings[i].guest+" - Room "+bookings[i].room+
+"</option>";
+
+}
+
+updateRoom();
+
+}
+
+
+/* ===================== */
+/* UPDATE ROOM FIELD */
+/* ===================== */
+
+function updateRoom(){
+
+let bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+
+let index = document.getElementById("guestSelect").value;
+
+if(bookings[index]){
+
+document.getElementById("roomNumber").value = bookings[index].room;
+
+}
+
+}
+
+
+/* ===================== */
+/* LOAD SERVICES */
+/* ===================== */
+
+function loadServices(){
+
+let services = JSON.parse(localStorage.getItem("services")) || [];
+
+let table = document.getElementById("serviceList");
+
+table.innerHTML="";
+
+for(let i=0;i<services.length;i++){
+
+table.innerHTML +=
+
+"<tr>"+
+
+"<td>"+services[i].guest+"</td>"+
+
+"<td>"+services[i].room+"</td>"+
+
+"<td>"+services[i].service+"</td>"+
+
+"<td>Rp "+Number(services[i].price).toLocaleString()+"</td>"+
+
+"<td><button class='delete-btn' onclick='deleteService("+i+")'>Delete</button></td>"+
+
+"</tr>";
+
+}
+
+}
+
+
+/* ===================== */
+/* ADD SERVICE */
+/* ===================== */
+
+function addService(){
+
+let bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+
+let guestIndex = document.getElementById("guestSelect").value;
+
+if(bookings.length == 0){
+
+alert("No guest booking found!");
+
+return;
+
+}
+
+let guest = bookings[guestIndex].guest;
+let room = bookings[guestIndex].room;
+
+let serviceSelect = document.getElementById("serviceName");
+
+let service = serviceSelect.value;
+
+let price = serviceSelect.options[serviceSelect.selectedIndex].dataset.price;
+
+
+let services = JSON.parse(localStorage.getItem("services")) || [];
+
+let newService = {
+
+guest:guest,
+room:room,
+service:service,
+price:price
+
+};
+
+services.push(newService);
+
+localStorage.setItem("services",JSON.stringify(services));
+
+loadServices();
+
+}
+
+
+/* ===================== */
+/* DELETE SERVICE */
+/* ===================== */
+
+function deleteService(index){
+
+let services = JSON.parse(localStorage.getItem("services")) || [];
+
+services.splice(index,1);
+
+localStorage.setItem("services",JSON.stringify(services));
+
+loadServices();
+
+}
+
+
+/* ===================== */
+/* EVENT LISTENER */
+/* ===================== */
+
+document.getElementById("guestSelect").addEventListener("change",updateRoom);
+
+
+/* ===================== */
+/* PAGE LOAD */
+/* ===================== */
+
+loadGuests();
+loadServices();
+
+</script>
+
+</body>
+</html>

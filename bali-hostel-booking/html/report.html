@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Bali Hostel Reports</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .summary-box {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+        .report-info {
+            margin-bottom: 20px;
+            font-style: italic;
+            color: #555;
+            border-left: 4px solid #2ecc71;
+            padding-left: 10px;
+        }
+        @media print {
+            .back-btn, .add-btn {
+                display: none;
+            }
+            header {
+                background: #2ecc71 !important;
+                color: white !important;
+                -webkit-print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    Bali Hostel Reports
+</header>
+
+<div class="container">
+    <a class="back-btn" href="dashboard.html">← Back to Dashboard</a>
+
+    <div class="card">
+        <h2>Report Summary</h2>
+        <div id="timestamp" class="report-info"></div>
+        
+        <div class="summary">
+            <div class="summary-box">
+                <h2 id="totalBooking">0</h2>
+                <p>Total Booking</p>
+            </div>
+            <div class="summary-box">
+                <h2 id="totalServices">0</h2>
+                <p>Total Services</p>
+            </div>
+            <div class="summary-box">
+                <h2>Rp <span id="totalIncome">0</span></h2>
+                <p>Total Income</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Booking & Service Detail</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Guest</th>
+                    <th>Room</th>
+                    <th>Room Price</th>
+                    <th>Services Used</th>
+                    <th>Total Bill</th>
+                </tr>
+            </thead>
+            <tbody id="reportTable"></tbody>
+        </table>
+        <br>
+        <button class="add-btn" onclick="downloadReport()">Download Report (Print)</button>
+    </div>
+</div>
+
+<script>
+function loadReport() {
+    let bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+    let services = JSON.parse(localStorage.getItem("services")) || [];
+    let table = document.getElementById("reportTable");
+    
+    // 1. Generate Hari, Tanggal, Jam
+    const sekarang = new Date();
+    const opsi = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+    document.getElementById("timestamp").innerText = "Laporan dibuat pada: " + sekarang.toLocaleDateString('id-ID', opsi);
+
+    table.innerHTML = "";
+    let totalIncome = 0;
+    let totalServicesCount = 0;
+
+    // 2. Mapping Data
+    bookings.forEach(book => {
+        let guestName = book.guest;
+        let roomPrice = Number(book.roomPrice) || 0;
+
+        // Cari semua layanan milik tamu ini
+        let guestServices = services.filter(s => s.guest === guestName);
+        
+        let serviceNames = [];
+        let serviceTotalCost = 0;
+
+        guestServices.forEach(s => {
+            serviceNames.push(s.service);
+            serviceTotalCost += Number(s.price) || 0;
+            totalServicesCount++;
+        });
+
+        let totalBill = roomPrice + serviceTotalCost;
+        totalIncome += totalBill;
+
+        table.innerHTML += `
+            <tr>
+                <td>${guestName}</td>
+                <td>${book.room}</td>
+                <td>Rp ${roomPrice.toLocaleString()}</td>
+                <td>${serviceNames.length > 0 ? serviceNames.join(", ") : "-"}</td>
+                <td><strong>Rp ${totalBill.toLocaleString()}</strong></td>
+            </tr>
+        `;
+    });
+
+    // 3. Update Summary UI
+    document.getElementById("totalBooking").innerText = bookings.length;
+    document.getElementById("totalServices").innerText = totalServicesCount;
+    document.getElementById("totalIncome").innerText = totalIncome.toLocaleString();
+}
+
+function downloadReport() {
+    window.print();
+    // Opsional: Jika ingin reset data setelah download, aktifkan kode di bawah
+    // localStorage.removeItem("bookings");
+    // localStorage.removeItem("services");
+    // location.reload();
+}
+
+// Jalankan fungsi saat halaman dimuat
+loadReport();
+</script>
+
+</body>
+</html>
